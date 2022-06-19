@@ -279,6 +279,83 @@ For native installation of Athena where you can use NVIDIA drivers, you can foll
 
 Source: https://www.youtube.com/watch?v=DPLnBPM4DhI&ab_channel=LearnLinuxTV
 
+### Install GNOME Extensions
+
+#### Fly-Pie
+```
+wget https://github.com/Schneegans/Fly-Pie/releases/latest/download/flypie@schneegans.github.com.zip
+
+gnome-extensions install flypie@schneegans.github.com.zip
+``
+Logout / Login since we are on Wayland.
+```
+gnome-extensions enable flypie@schneegans.github.com
+```
+Test it by pressing `CTRL+SPACE` on the keyboard.
+
+For accessing to the settings:
+```
+gnome-extensions prefs flypie@schneegans.github.com
+```
+For exporting your custom settings, use:
+```
+dconf dump /org/gnome/shell/extensions/flypie/ > dconf-flypie.ini
+```
+For importing your custom settings, use:
+```
+dconf load /org/gnome/shell/extensions/flypie/ < dconf-flypie.ini
+```
+
+#### Burn My Windows
+```
+wget https://github.com/Schneegans/Burn-My-Windows/releases/latest/download/burn-my-windows@schneegans.github.com.zip
+
+gnome-extensions install burn-my-windows@schneegans.github.com.zip
+```
+Logout / Login since we are on Wayland.
+```
+gnome-extensions enable burn-my-windows@schneegans.github.com
+```
+Test it by opening and closing a window.
+
+For accessing to the settings:
+```
+gnome-extensions prefs burn-my-windows@schneegans.github.com
+```
+For exporting your custom settings, use:
+```
+dconf dump /org/gnome/shell/extensions/burn-my-windows/ > dconf-bmw.ini
+```
+For importing your custom settings, use:
+```
+dconf load /org/gnome/shell/extensions/burn-my-windows/ < dconf-bmw.ini
+```
+
+### Customization
+#### Terminal
+
+If you are using Alacritty, set your preferred terminal as default terminal by editing your `/etc/bash.bashrc` file and changing the line `xterm*|rxvt*|Eterm|aterm|kterm|gnome*` to add `alacritty*`, so we should have `xterm*|rxvt*|Eterm|alacritty*|aterm|kterm|gnome*`.
+
+At the beginning of the project we used Alacritty but it is still not mature as expected and we moved to Hyper and Cool Retro Term. No need to set them as default terminal.
+
+#### Shell
+
+Athena uses mainly FISH shell. For setting FISH as default shell, we can type:
+```
+echo $(which fish) | sudo tee -a /etc/shells (maybe /bin/fish must be the first line among the shells)
+chsh -s $(which fish)
+reboot
+```
+Anyway, setting immediately FISH as default shell is not good, because, since FISH and BASH have different parsing rules, if our default shell is FISH and we start an user session, `/etc/profile`, `/etc/profile.d/*.sh` and `.bashrc` scripts cannot be executed because fall in error because they are "sourced" by FISH rules and not BASH rules.
+
+The equivalent of FISH for `.bashrc` is `~/.config/fish/config.fish`. Edit the file `~/.config/fish/config.fish`, creating it if it does not exist.
+
+#### Fonts
+
+The main used font is JetBrains: https://www.jetbrains.com/lp/mono/#how-to-install
+
+Change to Dark Theme the OS.
+
 ## ISO Approach
 ISO approach consists of the creation of an ISO file we can use for installing the OS in a flexible manner. This method is based on the usage of [Archiso](https://wiki.archlinux.org/title/archiso). Please, read its documentation on how to set it. Here we suppose we already set Archiso and we proceed to build our ISO.
 
@@ -401,5 +478,7 @@ athena-iso
 Here we can modify directly the files inside `airootfs` directory that corresponds to our future system root, and we can add packages we would like to install on our Athena OS by specifying them inside `athena-iso/archlive/packages.x86_64` file. Furthermore, if some of our files in `airootfs` need particular permissions, we can add them inside `athena-iso/archlive/profiledef.sh` file.
 
 When we finished to set everything, we can type `mkarchiso ~/athena-iso/archlive` for making our ISO. This process will create the `work` directory that contains all the temporary files needed for making our ISO, and `out` directory that will contain our final ISO file.
+
+All the third-party tools and environment customization manually implemented in the Direct Approach are automatically implemented in the ISO Approach.
 
 The content of `airootfs` and the other files mentioned here are stored in https://github.com/Athena-OS/athena-iso repository, so feel free to give a look on how they are built.
