@@ -4,7 +4,7 @@ Athena OS is based on Arch Linux. At the beginning of the project, we started fr
 
 The steps involved for the creation of the base of Athena are shown. During the development phase, Athena has been built in two different ways:
 * Direct: Arch Linux was used as base and built manually with only modules we need
-* ISO: Arch Linux was used as base and built automatically with only modules we need. The automation has been reached by using [Archiso](https://wiki.archlinux.org/title/archiso#:~:text=Archiso%20is%20a%20highly%2Dcustomizable,linux%20installers%20or%20other%20systems.)
+* ISO: Arch Linux was used as base and built automatically with only modules we need. The automation has been reached by using [Archiso](https://wiki.archlinux.org/title/archiso)
 
 ## Direct Approach
 Create a Virtual Machine with at least 80 GB of disk space.
@@ -278,3 +278,128 @@ For native installation of Athena where you can use NVIDIA drivers, you can foll
 * https://www.youtube.com/watch?v=qmvWQlsFc38&ab_channel=babyWOGUE
 
 Source: https://www.youtube.com/watch?v=DPLnBPM4DhI&ab_channel=LearnLinuxTV
+
+## ISO Approach
+ISO approach consists of the creation of an ISO file we can use for installing the OS in a flexible manner. This method is based on the usage of [Archiso](https://wiki.archlinux.org/title/archiso). Please, read its documentation on how to set it. Here we suppose we already set Archiso and we proceed to build our ISO.
+
+We make our project folder by `mkdir -p ~/athena-iso` and inside of it we put archiso content as explained in the official documentation. We should have a tree directory similar to this:
+```
+athena-iso
+└── archlive
+    ├── airootfs
+    │   ├── etc
+    │   │   ├── hostname
+    │   │   ├── locale.conf
+    │   │   ├── localtime -> /usr/share/zoneinfo/UTC
+    │   │   ├── mkinitcpio.conf
+    │   │   ├── mkinitcpio.d
+    │   │   │   └── linux.preset
+    │   │   ├── modprobe.d
+    │   │   │   └── broadcom-wl.conf
+    │   │   ├── motd
+    │   │   ├── pacman.d
+    │   │   │   └── hooks
+    │   │   │       ├── 40-locale-gen.hook
+    │   │   │       ├── uncomment-mirrors.hook
+    │   │   │       └── zzzz99-remove-custom-hooks-from-airootfs.hook
+    │   │   ├── passwd
+    │   │   ├── resolv.conf -> /run/systemd/resolve/stub-resolv.conf
+    │   │   ├── shadow
+    │   │   ├── ssh
+    │   │   │   └── sshd_config
+    │   │   ├── systemd
+    │   │   │   ├── journald.conf.d
+    │   │   │   │   └── volatile-storage.conf
+    │   │   │   ├── logind.conf.d
+    │   │   │   │   └── do-not-suspend.conf
+    │   │   │   ├── network
+    │   │   │   │   ├── 20-ethernet.network
+    │   │   │   │   ├── 20-wlan.network
+    │   │   │   │   └── 20-wwan.network
+    │   │   │   ├── system
+    │   │   │   │   ├── choose-mirror.service
+    │   │   │   │   ├── cloud-init.target.wants
+    │   │   │   │   │   ├── cloud-config.service -> /usr/lib/systemd/system/cloud-config.service
+    │   │   │   │   │   ├── cloud-final.service -> /usr/lib/systemd/system/cloud-final.service
+    │   │   │   │   │   ├── cloud-init-local.service -> /usr/lib/systemd/system/cloud-init-local.service
+    │   │   │   │   │   └── cloud-init.service -> /usr/lib/systemd/system/cloud-init.service
+    │   │   │   │   ├── dbus-org.freedesktop.ModemManager1.service -> /usr/lib/systemd/system/ModemManager.service
+    │   │   │   │   ├── dbus-org.freedesktop.network1.service -> /usr/lib/systemd/system/systemd-networkd.service
+    │   │   │   │   ├── dbus-org.freedesktop.resolve1.service -> /usr/lib/systemd/system/systemd-resolved.service
+    │   │   │   │   ├── etc-pacman.d-gnupg.mount
+    │   │   │   │   ├── getty@tty1.service.d
+    │   │   │   │   │   └── autologin.conf
+    │   │   │   │   ├── livecd-alsa-unmuter.service
+    │   │   │   │   ├── livecd-talk.service
+    │   │   │   │   ├── multi-user.target.wants
+    │   │   │   │   │   ├── choose-mirror.service -> ../choose-mirror.service
+    │   │   │   │   │   ├── hv_fcopy_daemon.service -> /usr/lib/systemd/system/hv_fcopy_daemon.service
+    │   │   │   │   │   ├── hv_kvp_daemon.service -> /usr/lib/systemd/system/hv_kvp_daemon.service
+    │   │   │   │   │   ├── hv_vss_daemon.service -> /usr/lib/systemd/system/hv_vss_daemon.service
+    │   │   │   │   │   ├── iwd.service -> /usr/lib/systemd/system/iwd.service
+    │   │   │   │   │   ├── livecd-talk.service -> /etc/systemd/system/livecd-talk.service
+    │   │   │   │   │   ├── ModemManager.service -> /usr/lib/systemd/system/ModemManager.service
+    │   │   │   │   │   ├── pacman-init.service -> ../pacman-init.service
+    │   │   │   │   │   ├── qemu-guest-agent.service -> /usr/lib/systemd/system/qemu-guest-agent.service
+    │   │   │   │   │   ├── reflector.service -> /usr/lib/systemd/system/reflector.service
+    │   │   │   │   │   ├── sshd.service -> /usr/lib/systemd/system/sshd.service
+    │   │   │   │   │   ├── systemd-networkd.service -> /usr/lib/systemd/system/systemd-networkd.service
+    │   │   │   │   │   ├── systemd-resolved.service -> /usr/lib/systemd/system/systemd-resolved.service
+    │   │   │   │   │   ├── vboxservice.service -> /usr/lib/systemd/system/vboxservice.service
+    │   │   │   │   │   ├── vmtoolsd.service -> /usr/lib/systemd/system/vmtoolsd.service
+    │   │   │   │   │   └── vmware-vmblock-fuse.service -> /usr/lib/systemd/system/vmware-vmblock-fuse.service
+    │   │   │   │   ├── network-online.target.wants
+    │   │   │   │   │   └── systemd-networkd-wait-online.service -> /usr/lib/systemd/system/systemd-networkd-wait-online.service
+    │   │   │   │   ├── pacman-init.service
+    │   │   │   │   ├── reflector.service.d
+    │   │   │   │   │   └── archiso.conf
+    │   │   │   │   ├── sockets.target.wants
+    │   │   │   │   │   └── systemd-networkd.socket -> /usr/lib/systemd/system/systemd-networkd.socket
+    │   │   │   │   ├── sound.target.wants
+    │   │   │   │   │   └── livecd-alsa-unmuter.service -> ../livecd-alsa-unmuter.service
+    │   │   │   │   └── systemd-networkd-wait-online.service.d
+    │   │   │   │       └── wait-for-only-one-interface.conf
+    │   │   │   └── system-generators
+    │   │   │       └── systemd-gpt-auto-generator -> /dev/null
+    │   │   └── xdg
+    │   │       └── reflector
+    │   │           └── reflector.conf
+    │   ├── root
+    │   └── usr
+    │       └── local
+    │           ├── bin
+    │           │   ├── choose-mirror
+    │           │   ├── Installation_guide
+    │           │   └── livecd-sound
+    │           └── share
+    │               └── livecd-sound
+    │                   └── asound.conf.in
+    ├── bootstrap_packages.x86_64
+    ├── efiboot
+    │   └── loader
+    │       ├── entries
+    │       │   ├── 01-archiso-x86_64-linux.conf
+    │       │   ├── 02-archiso-x86_64-speech-linux.conf
+    │       │   ├── 03-archiso-x86_64-ram-linux.conf
+    │       │   └── 04-archiso-x86_64-ram-speech-linux.conf
+    │       └── loader.conf
+    ├── grub
+    │   └── grub.cfg
+    ├── packages.x86_64
+    ├── pacman.conf
+    ├── profiledef.sh
+    └── syslinux
+        ├── archiso_head.cfg
+        ├── archiso_pxe.cfg
+        ├── archiso_pxe-linux.cfg
+        ├── archiso_sys.cfg
+        ├── archiso_sys-linux.cfg
+        ├── archiso_tail.cfg
+        ├── splash.png
+        └── syslinux.cfg
+```
+Here we can modify directly the files inside `airootfs` directory that corresponds to our future system root, and we can add packages we would like to install on our Athena OS by specifying them inside `athena-iso/archlive/packages.x86_64` file. Furthermore, if some of our files in `airootfs` need particular permissions, we can add them inside `athena-iso/archlive/profiledef.sh` file.
+
+When we finished to set everything, we can type `mkarchiso ~/athena-iso/archlive` for making our ISO. This process will create the `work` directory that contains all the temporary files needed for making our ISO, and `out` directory that will contain our final ISO file.
+
+The content of `airootfs` and the other files mentioned here are stored in https://github.com/Athena-OS/athena-iso repository, so feel free to give a look on how they are built.
