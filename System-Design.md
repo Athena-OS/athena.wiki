@@ -286,7 +286,7 @@ Source: https://www.youtube.com/watch?v=DPLnBPM4DhI&ab_channel=LearnLinuxTV
 wget https://github.com/Schneegans/Fly-Pie/releases/latest/download/flypie@schneegans.github.com.zip
 
 gnome-extensions install flypie@schneegans.github.com.zip
-``
+```
 Logout / Login since we are on Wayland.
 ```
 gnome-extensions enable flypie@schneegans.github.com
