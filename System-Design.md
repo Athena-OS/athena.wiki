@@ -482,3 +482,66 @@ When we finished to set everything, we can type `mkarchiso ~/athena-iso/archlive
 All the third-party tools and environment customization manually implemented in the Direct Approach are automatically implemented in the ISO Approach.
 
 The content of `airootfs` and the other files mentioned here are stored in https://github.com/Athena-OS/athena-iso repository, so feel free to give a look on how they are built.
+
+## Customization
+
+Athena OS consists in several customizations with the purpose to make comfortable the user. Some of them are key features of the user environment because are needed for reaching the objective of the project: making the user closer to the security and hacking resources.
+
+### Main Elements
+
+#### PenTOXIC Menu
+
+PenTOXIC Menu is born for organizing in pretty manner all main security tools you need to start your hacking activity. It consists in two levels:
+* 1st level containing the several **hacking categories** as submenu, plus **Firefox** browser and **Code OSS** as editor
+* 2nd level consisting in the **hacking tools** deployed for each category
+
+![image](https://user-images.githubusercontent.com/83867734/177038161-261c745d-79f8-44d7-8e8b-ec2e9dd439be.png)
+
+#### PWNage Menu
+
+PWNage Menu allows you to access quickly to the main hacking platforms for learning purposes and to join the main Discord InfoSec Communities:
+* 1st shell deploys all quick links to the main hacking platforms
+* 2nd shell can be accessed by the Discurity icon on top where the user has the opportunity to join several Discord InfoSec servers or open Discord App.ù
+
+![image](https://user-images.githubusercontent.com/83867734/177038794-05892fb5-2c05-40be-9d1b-ea1b56410a57.png)
+
+#### Firefox ESR Hack Mode
+
+<p align="center">
+  <img width="200" height="200" src="https://user-images.githubusercontent.com/83867734/177051677-d8a7efa4-cfb3-407e-8569-195ba8a483b3.png">
+</p>
+
+Firefox ESR has been modified in order to integrate at the installation time the addons you need for your web application pentesting activity. The preinstalled addons are:
+* Cookie Quick Manager
+* Dark Reader
+* FoxyProxy Standard
+* HacKontext
+* HTTPS Everywhere
+* Privacy 
+* uBlock Origin
+* Wappalyzer
+
+#### Payload to Dock
+
+Payload to Dock keeps the access to the most famous payload repositories. It allows you to get the latest version of payloads and accessing their path directly by the shell. It shows:
+* Auto Wordlists
+* FuzzDB
+* PayloadAllTheThings
+* SecLists
+* Security Wordlist
+
+The Dock contains also links to Mimikatz and Powersploit.
+
+![image](https://user-images.githubusercontent.com/83867734/177040060-ae74270f-0528-4e4b-972f-a2c293578263.png)
+
+#### BlackArch Repository
+
+<p align="center">
+  <img width="400" height="400" src="https://user-images.githubusercontent.com/83867734/177051929-9a248a26-fc4f-4741-bc14-af679e2eb7b2.png">
+</p>
+
+BlackArch Linux is an Arch Linux-based penetration testing distribution for penetration testers and security researchers. Its repository contains [2800+ tools](https://blackarch.org/tools.html), classified for categories. You can install tools individually or in groups according to the categories they belong. BlackArch Repository is compatible with only Arch-based distributions as Athena OS.
+
+### Shell Prompt
+
+
