@@ -336,7 +336,7 @@ dconf load /org/gnome/shell/extensions/burn-my-windows/ < dconf-bmw.ini
 
 If you are using Alacritty, set your preferred terminal as default terminal by editing your `/etc/bash.bashrc` file and changing the line `xterm*|rxvt*|Eterm|aterm|kterm|gnome*` to add `alacritty*`, so we should have `xterm*|rxvt*|Eterm|alacritty*|aterm|kterm|gnome*`.
 
-At the beginning of the project we used Alacritty but it is still not mature as expected and we moved to Hyper and Cool Retro Term. No need to set them as default terminal.
+At the beginning of the project we used Alacritty but it is still not mature as expected and we moved to Hyper and GNOME Terminal. No need to set them as default terminal.
 
 #### Shell
 
