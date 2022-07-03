@@ -544,4 +544,45 @@ BlackArch Linux is an Arch Linux-based penetration testing distribution for pene
 
 ### Shell Prompt
 
+In Athena OS, two shells are mainly used: **BASH** and **FISH**. For both of them, the same prompt pattern has been used.
 
+#### BASH
+
+BASH command is used on **PenTOXIC** menu for preventing the terminal closing when a tool is run. `.bashrc` (or `/etc/bash.bashrc` for `root` user) has been edited by changing `PS1` variable as follows:
+```
+PS1="\e[34m\]┌──[HQ🚀\e[32m\]$(ip -4 addr | grep -v '127.0.0.1' | grep -v 'secondary' | grep -oP '(?<=inet\s)\d+(\.\d+){3}')⚔️ \u\e[34m\]]\e[0m\]\e[34m\]\n└──╼[👾]\[\e[36m\]\W $ \[\e[0m\]"
+```
+NOTE: the output colors could be affected by the current terminal theme. Furthermore, after `\n`, `\[` characters have been used for wrapping the entire string for color: `\[\e[36m\]` and `\[\e[0m\]`. If this wrapping is not implemented, `\n` causes the shell to counts additional invisible character: https://superuser.com/questions/382456/why-does-this-bash-prompt-sometimes-keep-part-of-previous-commands-when-scrollin
+
+For getting emoticons to be placed on `PS1`, refer to: https://emojipedia.org/ (here `alien`, `war`, `rocket`, `space` have been searched).
+
+If other kind of icons are needed: https://levelup.gitconnected.com/how-to-customize-your-command-prompt-and-icons-in-your-terminal-f88ea15a5d58
+
+#### FISH
+
+The following lines have been saved in `~/.config/fish/functions/fish_prompt.fish` file in order to edit the shell prompt in the following way (source https://fishshell.com/docs/current/tutorial.html#prompt):
+```
+function fish_prompt
+    set_color 123e7c
+    echo -n "┌──[HQ🚀"
+    set_color ff00d7
+    echo -n "$(ip -4 addr | grep -v '127.0.0.1' | grep -v 'secondary' | grep -oP '(?<=inet\s)\d+(\.\d+){3}')"
+    echo -n "⚔️ $USER"
+    set_color 123e7c
+    echo -n "]"
+    set_color 123e7c
+    echo -n "└──╼[👾]"
+    set_color 00ffff
+    echo (pwd) '$' (set_color normal)
+    end
+```
+After saving it, the shell will wait for something. Just close it.
+
+For different colors, refer to: https://en.wikipedia.org/wiki/ANSI_escape_code#8-bit and pass the mouse over the colors for getting the HEX code, for example:
+```
+set_color ff8700 -> Orange
+set_color 00ff00 -> Green
+set_color 00ffff -> Cyan
+set_color ff00d7 -> Purple
+set_color 123e7c -> Dark Blue
+```
