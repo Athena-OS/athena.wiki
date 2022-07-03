@@ -341,7 +341,7 @@ At the beginning of the project we used Alacritty but it is still not mature as 
 #### Shell
 
 Athena uses mainly FISH shell. For setting FISH as default shell, we can type:
-```
+```bash
 echo $(which fish) | sudo tee -a /etc/shells (maybe /bin/fish must be the first line among the shells)
 chsh -s $(which fish)
 reboot
