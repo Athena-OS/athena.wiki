@@ -549,7 +549,7 @@ In Athena OS, three shells are mainly used: **BASH**, **FISH** and **PowerShell*
 #### BASH
 
 BASH command is used on **PenTOXIC** menu for preventing the terminal closing when a tool is run. `.bashrc` (or `/etc/bash.bashrc` for `root` user) has been edited by changing `PS1` variable as follows:
-```
+```bash
 PS1="\e[34m\]┌──[HQ🚀\e[32m\]$(ip -4 addr | grep -v '127.0.0.1' | grep -v 'secondary' | grep -oP '(?<=inet\s)\d+(\.\d+){3}')⚔️ \u\e[34m\]]\e[0m\]\e[34m\]\n└──╼[👾]\[\e[36m\]\W $ \[\e[0m\]"
 ```
 NOTE: the output colors could be affected by the current terminal theme. Furthermore, after `\n`, `\[` characters have been used for wrapping the entire string for color: `\[\e[36m\]` and `\[\e[0m\]`. If this wrapping is not implemented, `\n` causes the shell to counts additional invisible character: https://superuser.com/questions/382456/why-does-this-bash-prompt-sometimes-keep-part-of-previous-commands-when-scrollin
@@ -561,7 +561,7 @@ If other kind of icons are needed: https://levelup.gitconnected.com/how-to-custo
 #### FISH
 
 The following lines have been saved in `~/.config/fish/functions/fish_prompt.fish` file in order to edit the shell prompt in the following way (source https://fishshell.com/docs/current/tutorial.html#prompt):
-```
+```fish
 function fish_prompt
     set_color 123e7c
     echo -n "┌──[HQ🚀"
