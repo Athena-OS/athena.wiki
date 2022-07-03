@@ -544,7 +544,7 @@ BlackArch Linux is an Arch Linux-based penetration testing distribution for pene
 
 ### Shell Prompt
 
-In Athena OS, two shells are mainly used: **BASH** and **FISH**. For both of them, the same prompt pattern has been used.
+In Athena OS, three shells are mainly used: **BASH**, **FISH** and **PowerShell**. For BASH and FISH, the same prompt pattern has been used.
 
 #### BASH
 
@@ -585,4 +585,20 @@ set_color 00ff00 -> Green
 set_color 00ffff -> Cyan
 set_color ff00d7 -> Purple
 set_color 123e7c -> Dark Blue
+```
+
+#### PowerShell
+
+It is needed to edit the `prompt()` function. For first,
+```
+mkdir /home/cybee/.config/powershell
+nano /home/cybee/.config/powershell/Microsoft.PowerShell_profile.ps1
+```
+In this file, save the following code:
+```powershell
+function prompt() 
+{ 
+  $ESC=$([char]27)
+  "$ESC[32m┌──L3ts D0 1t $(whoami)💣$ESC[00m$($executionContext.SessionState.Path.CurrentLocation)$("`r`n$ESC[31m└──╼Weaponizing PowerShell...🚀>$ESC[00m" * ($nestedPromptLevel + 1)) ";
+}
 ```
