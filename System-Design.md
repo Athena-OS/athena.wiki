@@ -475,7 +475,23 @@ athena-iso
         ├── splash.png
         └── syslinux.cfg
 ```
-Here we can modify directly the files inside `airootfs` directory that corresponds to our future system root, and we can add packages we would like to install on our Athena OS by specifying them inside `athena-iso/archlive/packages.x86_64` file. Furthermore, if some of our files in `airootfs` need particular permissions, we can add them inside `athena-iso/archlive/profiledef.sh` file.
+The airootfs directory is used as the starting point for the root directory (`/`) of the live system on the image. All its contents will be copied over to the working directory before packages are installed.
+
+Place any custom files and/or directories in the desired location under `airootfs/`. For example, if the user has a set of iptables scripts on its current system to be used on its live image, copy them over as such:
+```
+$ cp -r /etc/iptables archlive/airootfs/etc
+```
+Similarly, some care is required for special configuration files that reside somewhere down the hierarchy. Missing parts of the directory structure can be simply created with `mkdir`.
+
+To add a file to the root's home directory, place it in `archlive/airootfs/root/`. To add a file to all other users home directories, place it in `archlive/airootfs/etc/skel/`.
+
+Note: Custom files that conflict with those provided by packages will be overwritten unless a package specifies them as backup files in its `PKGBUILD` file.
+
+By default, permissions will be set as `644` for files and `755` for directories. All of them will be owned by the `root` user. To set different permissions or ownership for specific files and/or folders, use the `file_permissions` associative array in `profiledef.sh`.
+
+Custom files can be added inside the ISO in two ways: by making a remote or local repository or putting them directly inside the `airootfs` tree.
+
+Summarizing, we can modify directly the files inside `airootfs` directory that corresponds to our future system root, and we can add packages we would like to install on our Athena OS by specifying them inside `athena-iso/archlive/packages.x86_64` file. Furthermore, if some of our files in `airootfs` need particular permissions, we can add them inside `athena-iso/archlive/profiledef.sh` file.
 
 When we finished to set everything, we can type `mkarchiso ~/athena-iso/archlive` for making our ISO. This process will create the `work` directory that contains all the temporary files needed for making our ISO, and `out` directory that will contain our final ISO file.
 
@@ -806,7 +822,84 @@ On Athena a new gresource file has been used for changing the Login Screen and f
 
 ### Athena Repository
 
-For installing AUR packages during the creation of ISO, since it is not possible directly to install them, we must download package files of our desired package for AUR and make a package to be added in our Athena Remote Repository.
+During the ISO creation, it is possible to retrieve packages only from local or remote repositories accessible by pacman.
+
+If the user needs to install custom packages at ISO creation process, it can create a custom local or remote repository.
+
+Both of the methods require the creation of an environment where placing all files the package creation process needs. The user can create a directory named `athena-repository` with the structure shown in this GitHub repository: https://github.com/Athena-OS/athena-repository
+
+Let's guess the user wants to create a package called 'dummy-menu'. In `athena-repository/x84_64/packages` folder, create the `dummy-menu` directory and inside it, put all the file tree you want to install in the target system and create a file named `PKGBUILD` a content similar to:
+```
+pkgname="dummy-menu"
+pkgver="1.0.0"
+pkgrel="1"
+pkgdesc="Dummy Menu for Athena"
+arch=("x86_64")
+license=("custom")
+source=("$pkgname.tar.gz")
+
+package() {
+  mkdir -p "${pkgdir}/usr/share/icons/hicolor/128x128"
+  mkdir -p "${pkgdir}/usr/share/icons/hicolor/categories"
+  mkdir -p "${pkgdir}/usr/share/icons/shells"
+  mkdir -p "${pkgdir}/usr/share/pixmaps"
+
+  cp -rf "${srcdir}"/usr/share/icons/hicolor/128x128/* "${pkgdir}/usr/share/icons/hicolor/128x128/"
+  cp -rf "${srcdir}"/usr/share/icons/hicolor/categories/* "${pkgdir}/usr/share/icons/hicolor/categories/"
+  cp -rf "${srcdir}"/usr/share/icons/shells/* "${pkgdir}/usr/share/icons/shells/"
+  cp -rf "${srcdir}"/usr/share/pixmaps/* "${pkgdir}/usr/share/pixmaps/"
+}
+```
+In `package()` function the user can write each command it prefers, except for some commands that cannot be executed as `root`, for example `dconf`, `gsettings` or `makepkg`.
+For making the package file (a file with `.zst` extension), the user needs to execute `makepkg` command with some arguments. This process needs the user makes a `tar.gz` archive for the files to be added, creates some temporary files that can remain after the creation of the package. It is suggested to build a script that manages the creation of the package and the cleaning automatically, like the following `build.sh` script:
+```bash
+#!/bin/sh
+
+#NEED ONLY TO EDIT  sourcefiles VARIABLE
+
+sourcefiles="usr"
+
+pkgname=$(grep "^pkgname=" PKGBUILD | awk -F'"' '{print $2}')
+pkgver=$(grep "^pkgver=" PKGBUILD | awk -F'"' '{print $2}')
+pkgrel=$(grep "^pkgrel=" PKGBUILD | awk -F'"' '{print $2}')
+arch=$(grep "^arch=" PKGBUILD | awk -F'"' '{print $2}')
+
+pkgfile=$pkgname-$pkgver-$pkgrel-$arch.pkg.tar.zst
+
+echo $pkgfile
+
+sed -i '/^sha256/d' PKGBUILD
+
+tar -zcvf $pkgname.tar.gz $sourcefiles 
+
+makepkg -g >> PKGBUILD
+makepkg -f -scr --sign
+
+rm -rf src pkg $pkgname.tar.gz
+
+rm -rf ../../$pkgfile
+
+mv $pkgfile $pkgfile.sig ../../
+```
+In this example, the package file will be moved to the `x86_64` directory that is the place where we store all our packages. In this way, when all the packages have been created or updated, the user can execute the `update-database.sh` script inside `athena-repository` folder for creating the `.db` file related to the created or updated packages. If the user retrieves packages from GitHub and customize them, remember to delete all git files (e.g., `.git` directory) and run `git rm --cached x86_64/packages/<path-to-the-git-files> -f`.
+
+Note that inside `build.sh`, the `makepkg` command has `--sign` argument, so the package will be signed. If the user does not want to sign packages, it can remove that argument. If a signed package is needed, the user must create a private key that will be used for signing all the packages inside the user repository. A useful guide is the following: https://www.sainnhe.dev/post/create-personal-arch-linux-package-repository
+In this guide, at the last section, is requested to publish the user repository to GitHub page. It is useful if the user wants to implement a remote repository. Just pay attention when you create the GitHub page: you must for first create `index.md` and `_config.yaml` files, that will be your home web page, on the root of your GitHub repository, and then create the GitHub page as described in the guide, otherwise you risk to create a separate branch that is not connected with the files inside your GitHub repository.
+
+At the end, go in `airootfs/etc/pacman.conf` and add:
+```
+[athena_repository]
+SigLevel = Optional TrustedOnly
+Server = file:///home/athena/$repo/$arch #In case of local repository or...
+Server = https://athena-os.github.io/$repo/$arch #In case of remote repository
+```
+Remember to add the name of the created packages in `packages.x86_64` file of archiso.
+
+Important note: when the user makes any changes on its repository and push them on GitHub by `git push`, go on GitHub user webpage, in `Actions` section and monitor the running task. If the tasks fails, the user will see a red icon on it, and the user must fix that error otherwise the changes won't be applied on the remote repository. Usually, these errors are triggered by the presence of broken symbolic links inside the files of a package.
+
+Sadly, it is not possible to retrieve packages directly from AUR during the ISO creation.
+
+For installing AUR packages during the creation of ISO, the user must download package files of its desired package from AUR and make a package to be added in its custom repository.
 
 Currently, the AUR packages added on Athena Repository are:
 * archlinux-tweak-tool
@@ -814,3 +907,4 @@ Currently, the AUR packages added on Athena Repository are:
 * hyper-bin
 * mkinitcpio-openswap
 * powershell-bin
+
