@@ -572,6 +572,21 @@ In details:
   </tr>
 </table>
 
+The installation commands for tools in PenTOXIC menu, sorted for category, are:
+
+| Category | Command |
+| -------- | ------- |
+| Information Gathering | sudo pacman -S dmitry nmap spiderfoot theharvester enum4linux wafw00f fierce |
+| Vulnerability Analysis | sudo pacman -S legion nikto unix-privesc-check |
+| Web Application Analysis | sudo pacman -S wpscan burpsuite dirb dirbuster ffuf wfuzz sqlmap |
+| Password Attacks | sudo pacman -S john hashcat hydra cewl crunch rsmangler medusa |
+| Sniffing | sudo pacman -S mitmproxy responder wireshark-qt |
+| Wireless Attacks | sudo pacman -S aircrack-ng kismet reaver wifite fern-wifi-cracker spooftooph |
+| Reverse Engineering | sudo pacman -S nasm radare2 ghidra edb |
+| Exploitation | sudo pacman -S exploitdb metasploit set |
+| Post Exploitation | sudo pacman -S powersploit mimikatz evil-winrm powersploit proxychains-ng weevely |
+
+
 #### PWNage Menu
 
 PWNage Menu allows you to access quickly to the main hacking platforms for learning purposes and to join the main Discord InfoSec Communities:
@@ -627,6 +642,62 @@ Note: Multilib needs to be enabled because it is generally used to run 32-bit ap
 #Include = /etc/pacman.d/mirrorlist
 ```
 and run `sudo pacman -Syyu`.
+
+BlackArch hacking tools can be installed in several ways. The user can install a single tool, or categories or all the tools.
+
+For installing a single tool, just execute `sudo pacman -S <tool-name>`.
+
+For installing a category, execute `sudo pacman -S <category-name>`. There are several categories you can install:
+* blackarch-anti-forensic
+* blackarch-automation
+* blackarch-automobile
+* blackarch-backdoor
+* blackarch-binary
+* blackarch-bluetooth
+* blackarch-code-audit
+* blackarch-config
+* blackarch-cracker
+* blackarch-crypto
+* blackarch-database
+* blackarch-debugger
+* blackarch-decompiler
+* blackarch-defensive
+* blackarch-disassembler
+* blackarch-dos
+* blackarch-drone
+* blackarch-exploitation
+* blackarch-fingerprint
+* blackarch-firmware
+* blackarch-forensic
+* blackarch-fuzzer
+* blackarch-gpu
+* blackarch-hardware
+* blackarch-honeypot
+* blackarch-ids
+* blackarch-keylogger
+* blackarch-malware
+* blackarch-misc
+* blackarch-mobile
+* blackarch-networking
+* blackarch-nfc
+* blackarch-packer
+* blackarch-proxy
+* blackarch-radio
+* blackarch-recon
+* blackarch-reversing
+* blackarch-scanner
+* blackarch-sniffer
+* blackarch-social
+* blackarch-spoof
+* blackarch-stego
+* blackarch-tunnel
+* blackarch-unpacker
+* blackarch-voip
+* blackarch-webapp
+* blackarch-windows
+* blackarch-wireless
+
+For installing all hacking tools, execute `sudo pacman -S blackarch`.
 
 ### Shell Prompt
 
