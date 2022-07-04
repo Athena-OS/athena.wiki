@@ -616,13 +616,29 @@ These extensions have been added by default on Firefox by importing `$HOME/.mozi
 #### Payload to Dock
 
 Payload to Dock keeps the access to the most famous payload repositories. It allows you to get the latest version of payloads and accessing their path directly by the shell. It shows:
-* Auto Wordlists
-* FuzzDB
-* PayloadAllTheThings
-* SecLists
-* Security Wordlist
+* [Auto Wordlists](https://github.com/carlospolop/Auto_Wordlists)
+* [FuzzDB](https://github.com/fuzzdb-project/fuzzdb)
+* [PayloadAllTheThings](https://github.com/swisskyrepo/PayloadsAllTheThings)
+* [SecLists](https://github.com/danielmiessler/SecLists)
+* [Security Wordlist](https://github.com/DragonJAR/Security-Wordlist)
+
+They are stored in `/usr/share/payloads`.
 
 The Dock contains also links to Mimikatz and Powersploit.
+
+The customization of this dock leverage on the `.desktop` files that should contain a similar configuration (here Mimikatz example):
+```
+[Desktop Entry]
+Type=Application
+Encoding=UTF-8
+Name=Mimikatz
+Comment=Mimikatz
+Icon=/usr/share/icons/hicolor/128x128/apps/kali-mimikatz-128x128.png
+Exec=gnome-terminal -- fish -c "if test -d /usr/share/windows/mimikatz;cd /usr/share/windows/mimikatz;bash;else;echo \"Mimikatz is not installed. I'm retrieving it for you...\";sudo pacman -S mimikatz;cd /usr/share/windows/mimikatz;bash;end;"
+Terminal=false
+Categories=Tags;Describing;Application
+```
+These `.desktop` files must be stored in `/home/cybee/.local/share/applications` (for the current user) or `/usr/share/applications` folder (for all the users). Then logout and login for applying the changes. At the end, access to the dock bar, click on "Show Applications" icon, search your Desktop Entry, right-click and "Pin to dash".
 
 ![image](https://user-images.githubusercontent.com/83867734/177040060-ae74270f-0528-4e4b-972f-a2c293578263.png)
 
