@@ -596,6 +596,8 @@ Firefox ESR has been modified in order to integrate at the installation time the
 * uBlock Origin
 * Wappalyzer
 
+These extensions have been added by default on Firefox by importing `$HOME/.mozilla/firefox` folder containing the installed extensions to the target Athena system.
+
 #### Payload to Dock
 
 Payload to Dock keeps the access to the most famous payload repositories. It allows you to get the latest version of payloads and accessing their path directly by the shell. It shows:
@@ -616,6 +618,15 @@ The Dock contains also links to Mimikatz and Powersploit.
 </p>
 
 BlackArch Linux is an Arch Linux-based penetration testing distribution for penetration testers and security researchers. Its repository contains [2800+ tools](https://blackarch.org/tools.html), classified for categories. You can install tools individually or in groups according to the categories they belong. BlackArch Repository is compatible with only Arch-based distributions as Athena OS.
+
+On Athena OS, the installation of BlackArch Repository occurs by the usage of `strap.sh` file as described on the official documentation: https://blackarch.org/downloads.html in the section *Installing on top of ArchLinux*. At the time of Athena ISO creation, this script is placed in `airootfs/usr/local/bin/` folder and it is run with Calamares Installer by shellprocess-<before|final>.conf file. `strap.sh` stores `blackarch.gpg`, `blackarch-trusted` and `blackarch-revoked` files in `/usr/share/pacman/keyrings` folder, enable Multilib repository and add BlackArch server repository in `/etc/pacman.conf` file and then execute `pacman-key --init` and `pacman-key --populate`. In this manner, all the keys inside `/usr/share/pacman/keyrings` are installed and trusted correctly.
+
+Note: Multilib needs to be enabled because it is generally used to run 32-bit applications on a 64-bit system, and some security tools on BlackArch belong to this category. In general, this is often useful when running older games or really anything else that is meant for 32-bit systems. Enabling support for multilib is a relatively common operation for many Arch Linux users. It is also relatively easy as far as Arch goes. For enabling it manually, in `/etc/pacman.conf` uncomment these two lines:
+```
+#[multilib]
+#Include = /etc/pacman.d/mirrorlist
+```
+and run `sudo pacman -Syyu`.
 
 ### Shell Prompt
 
@@ -677,3 +688,42 @@ function prompt()
   "$ESC[32m┌──L3ts D0 1t $(whoami)💣$ESC[00m$($executionContext.SessionState.Path.CurrentLocation)$("`r`n$ESC[31m└──╼Weaponizing PowerShell...🚀>$ESC[00m" * ($nestedPromptLevel + 1)) ";
 }
 ```
+### Tool Configuration
+
+#### VIM
+
+The following configuration has been used on VIM: https://github.com/amix/vimrc
+
+#### Neofetch
+
+Settings of Neofetch can be accessed on `.config/neofetch/config.conf`. You can change the shown ASCII logo and the output system information. For example, for changing logo, open `config.conf` file and search for `ascii_distro`. There, the user can change its value with one of the list above that file section.
+
+In Athena, Neofetch, in synergy with lolcat, is implemented inside `$HOME/.config/fish/config.fish file as `neofetch | lolcat`.
+
+### Backgrounds and Icons
+
+In Athena, backgrounds are usually stored in `/usr/share/backgrounds/default` folder.
+
+The user can change a background desktop also by CLI:
+```
+GS_BACKEND=dconf gsettings set org.gnome.desktop.background picture-uri-dark .local/share/backgrounds/neon_circle.jpg
+```
+Note: if you are using a dark theme on GNOME, use `picture-uri-dark` argument. If you are usng a light theme, use `picture-uri` argument.
+
+For changing Login Screen background in GDM, you can refer to: 
+Indeed, the file containing information about the Login background is `gnome-shell-theme.gresource`. The user can create a backup file of it, and create a new one as described in https://wiki.archlinux.org/title/GDM#Login_screen_background_image
+During this creation, in `lockDialogGroup`, remember to set `background-size:` as `cover;;`
+When the user created this file, it should place it in `/usr/share/gnome-shell`. Keep the backup file because this operation can break the Login Screen if the user didn't do it well. If it occurs, on the black screen after the reboot, press ALT+F1 or ALT+F2 or ALT+Fx (where x is another number) to call the terminal, enter as `root` and restore the backup file.
+
+On Athena a new gresource file has been used for changing the Login Screen and for setting a transparent Top Bar. During the creation of Athena, this new gresource file has been placed in `airootfs/usr/share/gnome-shell` as .gresourcenew. Then, the replacing with the old file is performed by Calamares Installer by shellprocess-<before|final>.conf file.
+
+### Athena Repository
+
+For installing AUR packages during the creation of ISO, since it is not possible directly to install them, we must download package files of our desired package for AUR and make a package to be added in our Athena Remote Repository.
+
+Currently, the AUR packages added on Athena Repository are:
+* archlinux-tweak-tool
+* firefox-esr-bin
+* hyper-bin
+* mkinitcpio-openswap
+* powershell-bin
