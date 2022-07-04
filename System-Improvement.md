@@ -17,5 +17,4 @@ Athena uses **lz4** for fast compression and decompression. It means higher spee
 In the future other measures could be evaluated in order to speedup the system, by considering these implementations:
 * The usage of **systemd** hook instead of **base** and **udev** hooks in `/etc/mkinitcpio.conf` for building initramfs
 * https://wiki.archlinux.org/title/Improving_performance/Boot_process
-* https://wiki.archlinux.org/title/Improving_performance/Boot_process#Compiling_a_custom_kernel
 * https://wiki.archlinux.org/title/Minimal_initramfs
