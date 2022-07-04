@@ -629,15 +629,15 @@ The installation commands for tools in PenTOXIC menu, sorted for category, are:
 
 | Category | Command |
 | -------- | ------- |
-| Information Gathering | sudo pacman -S dmitry nmap spiderfoot theharvester enum4linux wafw00f fierce |
-| Vulnerability Analysis | sudo pacman -S legion nikto unix-privesc-check |
-| Web Application Analysis | sudo pacman -S wpscan burpsuite dirb dirbuster ffuf wfuzz sqlmap |
-| Password Attacks | sudo pacman -S john hashcat hydra cewl crunch rsmangler medusa |
-| Sniffing | sudo pacman -S mitmproxy responder wireshark-qt |
-| Wireless Attacks | sudo pacman -S aircrack-ng kismet reaver wifite fern-wifi-cracker spooftooph |
-| Reverse Engineering | sudo pacman -S nasm radare2 ghidra edb |
-| Exploitation | sudo pacman -S exploitdb metasploit set |
-| Post Exploitation | sudo pacman -S powersploit mimikatz evil-winrm powersploit proxychains-ng weevely |
+| Information Gathering | `sudo pacman -S dmitry nmap spiderfoot theharvester enum4linux wafw00f fierce` |
+| Vulnerability Analysis | `sudo pacman -S legion nikto unix-privesc-check` |
+| Web Application Analysis | `sudo pacman -S wpscan burpsuite dirb dirbuster ffuf wfuzz sqlmap` |
+| Password Attacks | `sudo pacman -S john hashcat hydra cewl crunch rsmangler medusa` |
+| Sniffing | `sudo pacman -S mitmproxy responder wireshark-qt` |
+| Wireless Attacks | `sudo pacman -S aircrack-ng kismet reaver wifite fern-wifi-cracker spooftooph` |
+| Reverse Engineering | `sudo pacman -S nasm radare2 ghidra edb` |
+| Exploitation | `sudo pacman -S exploitdb metasploit set` |
+| Post Exploitation | `sudo pacman -S powersploit mimikatz evil-winrm powersploit proxychains-ng weevely` |
 
 
 #### PWNage Menu
