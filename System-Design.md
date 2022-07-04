@@ -357,7 +357,9 @@ The main used font is JetBrains: https://www.jetbrains.com/lp/mono/#how-to-insta
 Change to Dark Theme the OS.
 
 ## ISO Approach
-ISO approach consists of the creation of an ISO file we can use for installing the OS in a flexible manner. This method is based on the usage of [Archiso](https://wiki.archlinux.org/title/archiso). Please, read its documentation on how to set it. Here we suppose we already set Archiso and we proceed to build our ISO.
+ISO approach consists of the creation of an ISO file we can use for installing the OS in a flexible manner. This method is based on the usage of [Archiso](https://wiki.archlinux.org/title/archiso). Please, read its documentation on how to set it. Refer to https://wiki.archlinux.org/title/archiso#Kernel for speeding up the build process.
+
+Here we suppose we already set Archiso and we proceed to build our ISO.
 
 We make our project folder by `mkdir -p ~/athena-iso` and inside of it we put archiso content as explained in the official documentation. We should have a tree directory similar to this:
 ```
@@ -493,7 +495,42 @@ Custom files can be added inside the ISO in two ways: by making a remote or loca
 
 Summarizing, we can modify directly the files inside `airootfs` directory that corresponds to our future system root, and we can add packages we would like to install on our Athena OS by specifying them inside `athena-iso/archlive/packages.x86_64` file. Furthermore, if some of our files in `airootfs` need particular permissions, we can add them inside `athena-iso/archlive/profiledef.sh` file.
 
+About systemd services, for enabling them after the installation, you can already insert them in the ISO in this way:
+```
+sudo rm -rf $ARCHLIVE/airootfs/etc/systemd/system/multi-user.target.wants/NetworkManager.service
+sudo rm -rf $ARCHLIVE/airootfs/etc/systemd/system/systemd-timesyncd.service
+sudo rm -rf $ARCHLIVE/airootfs/etc/systemd/system/display-manager.service
+sudo ln -s /usr/lib/systemd/system/NetworkManager.service $ARCHLIVE/airootfs/etc/systemd/system/multi-user.target.wants/NetworkManager.service
+sudo ln -s /usr/lib/systemd/system/systemd-timesyncd.service $ARCHLIVE/airootfs/etc/systemd/system/systemd-timesyncd.service
+sudo ln -s /usr/lib/systemd/system/gdm.service $ARCHLIVE/airootfs/etc/systemd/system/display-manager.service
+sudo ln -s /usr/lib/systemd/system/multi-user.target.wants/vboxservice.service $ARCHLIVE/airootfs/etc/systemd/system/vboxservice.service
+sudo ln -s /usr/lib/systemd/system/multi-user.target.wants/vmtoolsd.service $ARCHLIVE/airootfs/etc/systemd/system/vmtoolsd.service
+sudo ln -s /usr/lib/systemd/system/multi-user.target.wants/vmware-vmblock-fuse.service $ARCHLIVE/airootfs/etc/systemd/system/vmware-vmblock-fuse.service
+```
+
+Another important topic is related to Users and Groups as specified in https://wiki.archlinux.org/title/archiso#Installation
+Note that in the guide, in `etc/passwd`, `/bin/zsh` is used as shell, and if ZSH is not installed because the user wants to use another shell, for example BASH, change it to `/bin/bash` or other shells will be installed in the ISO, otherwise the user will get authentication failure. `etc/passwd` must be like:
+```
+root:x:0:0:root:/root:/bin/bash
+liveuser:x:1000:1000::/home/liveuser:/usr/bin/bash
+```
+On the ISO, if we are using GDM as Display Manager, for autologin it is important to create `/path/to/airootfs/etc/gdm/custom.conf` file with the following content:
+```
+[daemon]
+AutomaticLoginEnable=True
+AutomaticLogin=liveuser
+```
+where `liveuser` is our Live User account. For removing automatically that line after the installation of the target system (because the liveuser won't exist anymore), the command `sed -i '/^AutomaticLogin=liveuser/d' /etc/gdm/custom.conf` has been implemented inside of `shellprocess-before.conf` that will be executed by Calamares Installer.
+
+Furthermore, there will be aspects the user want to be run at the first login after the system installation. For example, since `dconf` command cannot be run in chrooted environment, the user can create a `run-once.sh` script placed in `airootfs/etc/profile.d` folder. Then, give root executable permission on `archiso/profiledef.sh` file.
+
+The content of `run-once.sh` checks for a flag file in the home folder of the current user and, if this flag file exists, then execute the customized commands and delete this flag file; if this flag file does not exist, the commands inside `run-once.sh` are not executed. In this way, the user executes these commands only at the first boot of a user. This case does not manages case when the network connection is down and when, on VMs, the wired connection is connected well but the Host machine does not. For managing a working network connection, refer to https://wiki.archlinux.org/title/NetworkManager#Network_services_with_NetworkManager_dispatcher
+
+Note: this method works because I'm using NetworkManager. If I used other network services, the directory where to place the script was different.
+
 When we finished to set everything, we can type `mkarchiso ~/athena-iso/archlive` for making our ISO. This process will create the `work` directory that contains all the temporary files needed for making our ISO, and `out` directory that will contain our final ISO file.
+
+At the end of the ISO creation, execute `sudo pacman -Scc` in order to clean `/var/cache/pkg` folder. Do the same process also on the target machine when the installation of the operating system ends.
 
 All the third-party tools and environment customization manually implemented in the Direct Approach are automatically implemented in the ISO Approach.
 
