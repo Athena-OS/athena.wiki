@@ -133,7 +133,7 @@ $ pacman -S lvm2
 $ nano /etc/mkinitcpio.conf
 ```
 Scroll until the first uncommented `HOOKS=(base udev autodetect modconf block filesystems keyboard fsck)` and add `lvm2` as:
-`HOOKS=(base udev autodetect modconf block lvm2 filesystems keyboard fsck)`.
+`HOOKS=(base udev autodetect modconf block lvm2 filesystems keyboard fsck)`. Note that, if `btrfs` will be used as filesystem, `fsck` hook can be removed because no needed (source: https://wiki.archlinux.org/title/Improving_performance/Boot_process#Filesystem_mounts).
 ```
 $ mkinitcpio -p linux
 ```
