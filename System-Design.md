@@ -921,7 +921,18 @@ mv $pkgfile $pkgfile.sig ../../
 In this example, the package file will be moved to the `x86_64` directory that is the place where we store all our packages. In this way, when all the packages have been created or updated, the user can execute the `update-database.sh` script inside `athena-repository` folder for creating the `.db` file related to the created or updated packages. If the user retrieves packages from GitHub and customize them, remember to delete all git files (e.g., `.git` directory) and run `git rm --cached x86_64/packages/<path-to-the-git-files> -f`.
 
 Note that inside `build.sh`, the `makepkg` command has `--sign` argument, so the package will be signed. If the user does not want to sign packages, it can remove that argument. If a signed package is needed, the user must create a private key that will be used for signing all the packages inside the user repository. A useful guide is the following: https://www.sainnhe.dev/post/create-personal-arch-linux-package-repository
-In this guide, at the last section, is requested to publish the user repository to GitHub page. It is useful if the user wants to implement a remote repository. Just pay attention when you create the GitHub page: you must for first create `index.md` and `_config.yaml` files, that will be your home web page, on the root of your GitHub repository, and then create the GitHub page as described in the guide, otherwise you risk to create a separate branch that is not connected with the files inside your GitHub repository.
+In this guide, at the last section, is requested to publish the user repository to GitHub page. It is useful if the user wants to implement a remote repository.
+For creating a GitHub Repository, go on the local folder where there are files to push:
+```
+$ git init
+$ git branch -M main
+$ git pull <--rebase> <link your repo.git>
+$ git add --all
+$ git commit -m "initial commit"
+$ git remote add origin <link your repo.git>
+$ git push
+```
+Just pay attention when you create the GitHub page: you must for first create `index.md` and `_config.yaml` files, that will be your home web page, on the root of your GitHub repository, and then create the GitHub page as described in the guide, otherwise you risk to create a separate branch that is not connected with the files inside your GitHub repository.
 
 At the end, go in `airootfs/etc/pacman.conf` and add:
 ```
