@@ -55,3 +55,4 @@ the issue could be related to the absence of the `.git` directory with its files
 
 * If a startup script is not run, check in `profiledef.sh` the presence of `["/<script-path>/<script-name>"]="0:0:744"` or `["/<script-path>/<script-name>"]="0:0:755"` based on the needed permissions.
 
+* In case on GitHub there is an icon of a folder with an arrow, and it is not possible to pull it, follow: https://stackoverflow.com/questions/62056294/github-folders-have-a-white-arrow-on-them
