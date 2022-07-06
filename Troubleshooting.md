@@ -128,28 +128,28 @@ Then, the developer can correctly push the changes from the local repository.
 * If the user is working on a virtual machine where it has two separated logic volumes, for example `lv_root` and `lv_home`  and it needs to resize them because on of them has consumed almost all available space:
 Let's guess the user would like to shrink `lv_home` from 59.51 GB to 10 GB and give all the resultant free space to `lv_root`. Logout and `CTRL+ALT+F3` and login in the text terminal environment as root. Then
 ```
-$ umount -a #(we need to umount /home)
-$ e2fsck -f /dev/volgroup0/lv_home
-$ resize2fs /dev/volgroup0/lv_home 10G
-$ lvresize -L -49.51G /dev/volgroup0/lv_home
-$ lvresize -l 100%FREE /dev/volgroup0/lv_root #If getting Warning message because we are reducing the space, type "no" and go ahead
-$ lvresize -L +20G /dev/volgroup0/lv_root
-$ resize2fs /dev/volgroup0/lv_root
+umount -a #(we need to umount /home)
+e2fsck -f /dev/volgroup0/lv_home
+resize2fs /dev/volgroup0/lv_home 10G
+lvresize -L -49.51G /dev/volgroup0/lv_home
+lvresize -l 100%FREE /dev/volgroup0/lv_root #If getting Warning message because we are reducing the space, type "no" and go ahead
+lvresize -L +20G /dev/volgroup0/lv_root
+resize2fs /dev/volgroup0/lv_root
 ```
 Then reboot.
 
 * If the user needs to export to a new machine all the GNOME configuration:
 ```
-$ dconf dump / > dconf-settings.ini
+dconf dump / > dconf-settings.ini
 ```
 On the new machine, it can import this global settings by:
 ```
-$ cat dconf-settings.ini | dconf load /
+cat dconf-settings.ini | dconf load /
 ```
 If you need to export and import only a subset of configuration, change the `/` path.
 
 * For enabling Shared Folders in VMware, enable it  on the VM settings and then you should get the path `/mnt/hgfs/<sharefolder-name>`. If it is not working, execute:
 ```
-$ sudo mkdir -p /mnt/hgfs/
-$ sudo /usr/bin/vmhgfs-fuse .host:/ /mnt/hgfs/ -o subtype=vmhgfs-fuse,allow_other
+sudo mkdir -p /mnt/hgfs/
+sudo /usr/bin/vmhgfs-fuse .host:/ /mnt/hgfs/ -o subtype=vmhgfs-fuse,allow_other
 ```
