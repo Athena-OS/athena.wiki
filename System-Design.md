@@ -932,7 +932,7 @@ $ git commit -m "initial commit"
 $ git remote add origin <link your repo.git>
 $ git push
 ```
-Just pay attention when you create the GitHub page: you must for first create `index.md` and `_config.yaml` files, that will be your home web page, on the root of your GitHub repository, and then create the GitHub page as described in the guide, otherwise you risk to create a separate branch that is not connected with the files inside your GitHub repository.
+Just pay attention when you create the GitHub page: you must for first create `index.md` and `_config.yaml` files, that will be your home web page, on the root of your GitHub repository, and then the user should go to Settings of the repository → "Pages", set "main" as Branch and `/root` as folder and  save this change as described in the guide, otherwise you risk to create a separate branch that is not connected with the files inside your GitHub repository. After this task, check on "Action" tab if the first deployment will end well.
 
 At the end, go in `airootfs/etc/pacman.conf` and add:
 ```
@@ -944,6 +944,8 @@ Server = https://athena-os.github.io/$repo/$arch #In case of remote repository
 Remember to add the name of the created packages in `packages.x86_64` file of archiso.
 
 Important note: when the user makes any changes on its repository and push them on GitHub by `git push`, go on GitHub user webpage, in `Actions` section and monitor the running task. If the tasks fails, the user will see a red icon on it, and the user must fix that error otherwise the changes won't be applied on the remote repository. Usually, these errors are triggered by the presence of broken symbolic links inside the files of a package.
+
+Furthermore, if a package in the repository is edited and the `pkgver` or `pkgrel` is not changed, when the end user executes `pacman -Syu`, cannot get the updated package. So, the developer should always change one of these two variables when a package is edited.
 
 Sadly, it is not possible to retrieve packages directly from AUR during the ISO creation.
 
