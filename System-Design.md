@@ -958,6 +958,32 @@ Currently, the AUR packages added on Athena Repository are:
 * mkinitcpio-openswap
 * powershell-bin
 
+In Athena, for better managing the import and trust of the athena key and blackarch key, at the ISO creation phase, `athena.gpg`, `athena-trusted`, `athena-revoked`, `blackarch.gpg`, `blackarch-trusted` and `blackarch-revoked` files are stored in `airootfs/usr/share/pacman/keyrings` folder (blackarch key is stored by calling the ISO installation script). `athena.gpg` file is the public key we need to import, `athena-trusted` contains the keys to trust. and it has the following content:
+```
+<long-key>:4:
+```
+`athena-revoked` contains the list of revoked keys in long format.
+
+After storing these files in `keyrings` folder, in general it is needed to perform:
+```
+sudo pacman-key --init
+sudo pacman-key --populate
+```
+At the Athena ISO creation phase it is not needed because these commands are run in Live Environment by running a shell the first time, and in the final system automatically during the installation.
+
+In Live Environment it is possible because in `config.fish` file the following lines have been added:
+```
+sudo rm -rf /etc/pacman.d/gnupg
+sudo pacman-key --init
+sudo pacman-key --populate
+sudo rm -rf /usr/share/pacman/keyrings/blackarch*
+
+sed -i '/pacman/d' $HOME/.config/fish/config.fish
+sed -i '/^$/d' $HOME/.config/fish/config.fish
+sed -i '/sed/d' $HOME/.config/fish/config.fish
+```
+It means that, when the user calls the FISH shell in the Live Environment a first time, the athena and blackarch keys are imported and trusted. Then, the blackarch key files are deleted for avoiding conflicts during the final system installation where `strap.sh` script is run and import again the blackarch key files. The `sed` commands have been added also in `shellprocess-before` Calamares module in order that the final `config.fish` file does not contain these lines anymore because not needed.
+
 ### Key Maintenance
 
 #### Key Import/Export
