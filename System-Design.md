@@ -945,7 +945,7 @@ Remember to add the name of the created packages in `packages.x86_64` file of ar
 
 Important note: when the user makes any changes on its repository and push them on GitHub by `git push`, go on GitHub user webpage, in `Actions` section and monitor the running task. If the tasks fails, the user will see a red icon on it, and the user must fix that error otherwise the changes won't be applied on the remote repository. Usually, these errors are triggered by the presence of broken symbolic links inside the files of a package.
 
-Furthermore, if a package in the repository is edited and the `pkgver` or `pkgrel` is not changed, when the end user executes `pacman -Syu`, cannot get the updated package. So, the developer should always change one of these two variables when a package is edited.
+Furthermore, if a package in the repository is edited and the `pkgver` or `pkgrel` is not changed, when the end user executes `pacman -Syu`, cannot get the updated package. So, the developer should always change one of these two variables when a package is edited and delete the old `.zst`and `.zst.sig`files from `x86_64`folder and then execute `update-db.sh`. In case the developer does not update the version of the package, a workaround is that the end user should remove the package and reinstall it.
 
 Sadly, it is not possible to retrieve packages directly from AUR during the ISO creation.
 
@@ -958,3 +958,47 @@ Currently, the AUR packages added on Athena Repository are:
 * mkinitcpio-openswap
 * powershell-bin
 
+### Key Maintenance
+
+#### Key Import/Export
+For exporting it in a file: `gpg --export --armor --output athena-public.key A3F78B994C2171D5`
+
+For importing it in a new system:
+```
+pacman-key --add /etc/athena-public.key
+sudo pacman-key --lsign A3F78B994C2171D5
+```
+
+#### Backup your private key
+```
+gpg --export-secret-keys --armor --output privkey.asc user-id
+```
+Note: `user-id` can be specified with your key ID, fingerprint, a part of your name or email address.
+
+In a new machine, you can import the private key in the following manner:
+```
+gpg --import privkey.asc
+```
+It will import also the public key. And then, if you need to sign packages, remember to edit `/etc/makepkg.conf` file.
+
+Revocation certificates are automatically generated for newly generated keys. These are by default located in `~/.gnupg/openpgp-revocs.d/`. The filename of the certificate is the fingerprint of the key it will revoke. The revocation certificates can also be generated manually by the user later using:
+```
+gpg --gen-revoke --armor --output revcert.asc user-id
+```
+Warning: if you import `revcert.asc` revocation certificate, your key will be revoked locally. If you send your revoked key to a public PGP server, it will be revoked globally. Once revoked, it is not possible to sign packages.
+
+This certificate can be used to revoke a key if it is ever lost or compromised. The backup will be useful if you have no longer access to the secret key and are therefore not able to generate a new revocation certificate with the above command. It is short enough to be printed out and typed in by hand if necessary.
+
+Warning: Anyone with access to the revocation certificate can revoke the key publicly, this action cannot be undone. Protect your revocation certificate like you protect your secret key.
+
+#### Revoke a key
+
+Key revocation should be performed if the key is compromised, superseded, no longer used, or you forget your passphrase. This is done by merging the key with the revocation certificate of the key.
+
+If you have no longer access to your keypair, first import a public key to import your own key. Then, to revoke the key, import the file saved in backup your revocation certificate:
+```
+$ gpg --import revcert.asc
+```
+Now the revocation needs to be made public. Use a keyserver to send the revoked key to a public PGP server if you used one in the past, otherwise, export the revoked key to a file and distribute it to your communication partners.
+
+Source: https://wiki.archlinux.org/title/GnuPG#Backup_your_private_key
