@@ -35,7 +35,10 @@ shell:
 
 * If the user chooses a different Display Manager for Live Environment instead of GDM, remember to apply this change inside Athena Repository in `athena-system-installation/usr/local/bin/athena-displaymanager-check` and set the chosen Display Manager as first IF condition above the other ones, otherwise the user choice will be overwritten. Remember also to link the right Display Manager service in `/usr/lib/systemd/system` to `airootfs/etc/systemd/system`.
 
-* When Calamares Installer is run, if it cannot find a module, verify its presence in `/usr/lib/calamares/modules`. If it is there, the issue is the absence of a package that is not installed but it was built together Calamares in the source environment. In this case, once the package has been detected, if it is not needed, rebuild Calamares excluding this package by `cmake` arguments.
+* When Calamares Installer is run, if it cannot find a module, verify its presence in `/usr/lib/calamares/modules`. If it is there, the issue is the absence of a package that is not installed but it was built together Calamares in the source environment. In this case, once the package has been detected, if it is not needed, rebuild Calamares excluding this package by `cmake` arguments. For example, if the user developer built Calamares in a system with AppStream and it is not excluded by CMake, when the user runs Calamares Installer, it gets a `packagechooser@packagechooser not loaded` error despite packagechooser module is inside `/usr/lib/calamares/modules`. If AppStream is needed, the user can install it by `sudo pacman -S appstream-qt`. If AppStream is not needed, the developer must exclude it from CMake by uninstalling AppStream package before building Calamares or using the following CMake arguments:
+```
+-DWITH_APPSTREAM=OFF -DWITH_APPDATA=OFF
+```
 
 * During the `makepkg -si` process for installing a local package in the current system, if the user gets:
 ```
@@ -98,3 +101,55 @@ gpg --recv-keys 5A34EB551197A065F8A401AFA3F78B994C2171D5 keyserver.ubuntu.com
 ```
 Note: The signature checking implemented in makepkg does not use pacman's keyring, instead relying on the user's keyring. It means that is is related to keys in `$HOME/.gnupg`. When the user signs a package and gets `==> ERROR: The key A3F78B994C2171D5 does not exist in your keyring.`, it means the user didn't import correctly the private key. The private key must be imported with no `sudo` by `gpg` command, otherwise it will be imported with errors.
 NOTE: `gpg import/recv-keys/list-keys` commands are different by `pacman-key import/recv-keys/list-keys` commands.
+
+If the user gets an error saying the remote key cannot be fetched by the remote server, execute both of the commands above until you get the right response.
+
+* During the update of a new ISO, if GNOME extensions don't work, try to rebuild again the ISO file because probably some GNOME or GDM-related file has been corrupted.
+
+* If the developer has some sub-git modules in the Athena Repository, mostly when it downloads new themes and icons from GitHub, during the building of the repository ("Action" tab on GitHub), it can get an error like:
+```
+Error: fatal: No url found for submodule path 'x86_64/packages/athena-graphite-theme/usr/share/themes/Graphite-gtk-theme' in .gitmodules
+Error: The process '/usr/bin/git' failed with exit code 128
+```
+For solving it, run:
+```
+git rm --cached x86_64/packages/athena-graphite-theme/usr/share/themes/Graphite-gtk-theme -f
+```
+where the folder path should be the one containing the `.git` folder.
+
+* In case the developer edits something on GitHub repository online, and the tries to commit and push some changes from the local repository without performing a pull, it can get an error and it is asked to choose on one kind of pull to execute. If the developer wants to merge the changes performed on GitHub website and on the local repository, execute:
+```
+git pull --no-rebase
+```
+Then, the developer can correctly push the changes from the local repository.
+
+* If the user is not able to access to the login page or it is frozen, open a text terminal by following: https://calcoen.web.cern.ch/Linux_keys.htm 
+
+* If the user is working on a virtual machine where it has two separated logic volumes, for example `lv_root` and `lv_home`  and it needs to resize them because on of them has consumed almost all available space:
+Let's guess the user would like to shrink `lv_home` from 59.51 GB to 10 GB and give all the resultant free space to `lv_root`. Logout and `CTRL+ALT+F3` and login in the text terminal environment as root. Then
+```
+$ umount -a #(we need to umount /home)
+$ e2fsck -f /dev/volgroup0/lv_home
+$ resize2fs /dev/volgroup0/lv_home 10G
+$ lvresize -L -49.51G /dev/volgroup0/lv_home
+$ lvresize -l 100%FREE /dev/volgroup0/lv_root #If getting Warning message because we are reducing the space, type "no" and go ahead
+$ lvresize -L +20G /dev/volgroup0/lv_root
+$ resize2fs /dev/volgroup0/lv_root
+```
+Then reboot.
+
+* If the user needs to export to a new machine all the GNOME configuration:
+```
+$ dconf dump / > dconf-settings.ini
+```
+On the new machine, it can import this global settings by:
+```
+$ cat dconf-settings.ini | dconf load /
+```
+If you need to export and import only a subset of configuration, change the `/` path.
+
+* For enabling Shared Folders in VMware, enable it  on the VM settings and then you should get the path `/mnt/hgfs/<sharefolder-name>`. If it is not working, execute:
+```
+$ sudo mkdir -p /mnt/hgfs/
+$ sudo /usr/bin/vmhgfs-fuse .host:/ /mnt/hgfs/ -o subtype=vmhgfs-fuse,allow_other
+```
