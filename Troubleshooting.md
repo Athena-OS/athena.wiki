@@ -2,10 +2,10 @@
 * In case a script must be run by NetworkManager service at the login of the user, NetworkManager runs as root or nobody, and, on the script, environment variables as `$HOME` or `$USER` cannot be recognized because unknown.
 * On WMware, if the screen autosize is not working after a reboot, verify if `vmtoolsd.service` is running and add the following modules `MODULES=(vsock vmw_vsock_vmci_transport vmw_balloon vmw_vmci vmwgfx)` to `/etc/mkinitcpio.conf` and then execute `sudo mkinitcpio -P` and then reboot.
 * If the user would like to use Alacritty as terminal, amd the mouse pointer disappears across the terminal itself, it means that in `/usr/share/icons/default/index.theme` is set a non-existing cursor theme. For fixing it, change the cursor theme with the current existing cursor theme, for example:
-```
-[Icon Theme]
-Inherits=Breeze_Hacked
-```
+    ```
+    [Icon Theme]
+    Inherits=Breeze_Hacked
+    ```
 * On Alacritty, the user can run Neofetch only at the startup of the terminal without executing it if you further call BASH or FISH. For doing it, add the following code in `alacritty.yaml`:
 ```
 shell:
